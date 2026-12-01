@@ -4,6 +4,8 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.EnumSet;
+import java.util.List;
 import net.fabricmc.loader.api.FabricLoader;
 
 public class Config {
@@ -20,10 +22,17 @@ public class Config {
 	public String ffmpeg = "ffmpeg";
 	/** Encoding device: index of an NVIDIA GPU (NVENC), or -1 for CPU (libx264). Falls back to CPU if that GPU is absent. */
 	public int device = 0;
+	public OutputFormat format = OutputFormat.GIF;
+	public EnumSet<OutputFormat> formats;
+	public EncodingMode encodingMode = EncodingMode.BALANCED;
+	public boolean smartTarget = false;
+	public int targetMb = 10;
+	/** true: finished recordings export one at a time, in order; false: all at once. */
+	public boolean sequentialExports = true;
 
 	private static java.util.List<String> gpus;
 
-	/** NVIDIA GPU names in PCI-bus order, matching the encoder's CUDA_DEVICE_ORDER. */
+	/** Stable PCI-ordered UI choices; resolve to FFmpeg indices with GpuDevices.nvencIndex. */
 	public static synchronized java.util.List<String> gpus() {
 		if (gpus == null) {
 			gpus = java.util.List.of();
@@ -44,17 +53,35 @@ public class Config {
 		}
 		return gpus;
 	}
-	/** Red REC badge while recording; never part of the GIF. */
+	/** Red recording / amber processing badge; never part of the recording. */
 	public boolean indicator = true;
 	/** 0 top-left, 1 top-right, 2 bottom-left, 3 bottom-right. */
 	public int corner = 1;
 
 	private static Config load() {
 		try {
-			Config c = GSON.fromJson(Files.readString(FILE), Config.class);
+			var json = com.google.gson.JsonParser.parseString(Files.readString(FILE)).getAsJsonObject();
+			// Drop unknown format names so one bad entry cannot discard every setting.
+			if (json.get("formats") instanceof com.google.gson.JsonArray names) {
+				var valid = new com.google.gson.JsonArray();
+				for (var e : names) if (e.isJsonPrimitive() && isFormat(e.getAsString())) valid.add(e);
+				json.add("formats", valid);
+			}
+			Config c = GSON.fromJson(json, Config.class);
 			if (c != null) { c.clamp(); return c; }
-		} catch (Exception ignored) { /* missing or corrupt: use defaults */ }
-		return new Config();
+		} catch (java.nio.file.NoSuchFileException firstRun) { /* defaults */ }
+		catch (Exception corrupt) {
+			GifScreenshotsClient.LOGGER.warn("Unreadable config; using defaults and keeping a .bak copy", corrupt);
+			try { Files.copy(FILE, FILE.resolveSibling("gif-screenshots.json.bak"), java.nio.file.StandardCopyOption.REPLACE_EXISTING); }
+			catch (Exception ignored) { /* best effort */ }
+		}
+		Config c = new Config();
+		c.clamp();
+		return c;
+	}
+
+	private static boolean isFormat(String name) {
+		try { OutputFormat.valueOf(name); return true; } catch (IllegalArgumentException e) { return false; }
 	}
 
 	public void clamp() {
@@ -63,11 +90,30 @@ public class Config {
 		width = Math.clamp(width, MIN_WIDTH, MAX_WIDTH);
 		corner = Math.clamp(corner, 0, 3);
 		device = Math.max(-1, device);
+		if (formats == null) {
+			formats = EnumSet.noneOf(OutputFormat.class);
+			formats.addAll((format == null ? OutputFormat.GIF : format).formats());
+		}
+		if (formats.remove(OutputFormat.BOTH)) formats.addAll(OutputFormat.BOTH.formats());
+		if (formats.isEmpty()) formats.add(OutputFormat.GIF);
+		format = null;
+		if (encodingMode == null) encodingMode = EncodingMode.BALANCED;
+		targetMb = Math.clamp(targetMb, 1, 100);
+	}
+
+	public List<OutputFormat> selectedFormats() {
+		clamp();
+		return List.copyOf(formats);
 	}
 
 	public void save() {
 		clamp();
-		try { Files.writeString(FILE, GSON.toJson(this)); }
+		try {
+			Path tmp = FILE.resolveSibling(FILE.getFileName() + ".tmp");
+			Files.writeString(tmp, GSON.toJson(this));
+			try { Files.move(tmp, FILE, java.nio.file.StandardCopyOption.ATOMIC_MOVE, java.nio.file.StandardCopyOption.REPLACE_EXISTING); }
+			catch (java.nio.file.AtomicMoveNotSupportedException e) { Files.move(tmp, FILE, java.nio.file.StandardCopyOption.REPLACE_EXISTING); }
+		}
 		catch (Exception e) { GifScreenshotsClient.LOGGER.warn("Could not save config", e); }
 	}
 }

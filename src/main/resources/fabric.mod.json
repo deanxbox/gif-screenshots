@@ -3,7 +3,7 @@
   "id": "gif-screenshots",
   "version": "${version}",
   "name": "GIF Screenshots",
-  "description": "Record a short animated GIF screenshot with a keybind.",
+  "description": "Record gameplay as animated GIF, WebP or AVIF with a keybind.",
   "authors": ["deanxbox"],
   "license": "MIT",
   "icon": "assets/gif-screenshots/icon.png",
