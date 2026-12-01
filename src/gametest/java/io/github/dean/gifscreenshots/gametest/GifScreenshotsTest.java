@@ -117,7 +117,7 @@ public final class GifScreenshotsTest implements FabricClientGameTest {
 		var result = new AtomicInteger(-1);
 		ctx.runOnClient(mc -> {
 			if (bypass) CleanScreenshots.frameStarted(); // looks like a mid-render capture, so it is not deferred
-			Screenshot.takeScreenshot(Minecraft.getInstance().gameRenderer.mainRenderTarget(), 1, img -> {
+			Screenshot.takeScreenshot(Minecraft.getInstance().getMainRenderTarget(), 1, img -> {
 				try { result.set(red(img)); } finally { img.close(); }
 			});
 			if (bypass) CleanScreenshots.frameEnded();
