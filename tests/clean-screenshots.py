@@ -31,6 +31,7 @@ public class Minecraft {
     static final Minecraft INSTANCE=new Minecraft();
     public Renderer gameRenderer=new Renderer();
     public static Minecraft getInstance() { return INSTANCE; }
+    public RenderTarget getMainRenderTarget() { return gameRenderer.target; }
     public static class Renderer {
         final RenderTarget target=new RenderTarget();
         public RenderTarget mainRenderTarget() { return target; }
