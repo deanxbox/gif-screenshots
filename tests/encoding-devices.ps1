@@ -34,7 +34,7 @@ try {
             $label = "UI $device -> NVENC $index`: $($names[$device])"
             $encoder = @("-c:v", "h264_nvenc", "-gpu", "$index", "-preset", "p1", "-rc", "constqp", "-qp", "10")
         }
-        $encodeLog = @(& $Ffmpeg -y -hide_banner -loglevel verbose -f lavfi -i "testsrc2=s=640x360:r=15:d=1" -vf "scale=320:-2:flags=bicubic" -pix_fmt yuv444p @encoder $video 2>&1)
+        $ErrorActionPreference = "Continue"; $encodeLog = @(& $Ffmpeg -y -hide_banner -loglevel verbose -f lavfi -i "testsrc2=s=640x360:r=15:d=1" -vf "scale=320:-2:flags=bicubic" -pix_fmt yuv444p @encoder $video 2>&1); $ErrorActionPreference = "Stop"
         if ($LASTEXITCODE -ne 0) { throw "Video encoding failed: $label`n$($encodeLog -join "`n")" }
         if ($device -ge 0) {
             $chosenIndex = -1
