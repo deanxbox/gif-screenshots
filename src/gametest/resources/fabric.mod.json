@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "gif_screenshots_testmod",
+  "version": "1.0.0",
+  "name": "GIF Screenshots Test Mod",
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": { "fabric-client-gametest": ["io.github.dean.gifscreenshots.gametest.GifScreenshotsTest"] }
+}
+
