@@ -1,5 +1,6 @@
 package io.github.dean.gifscreenshots.mixin;
 
+import io.github.dean.gifscreenshots.CleanScreenshots;
 import io.github.dean.gifscreenshots.GifRecorder;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.gui.render.GuiRenderer;
@@ -15,6 +16,7 @@ public class GameRendererMixin {
 	// Per-frame hook: the 20 Hz client tick is too slow for smooth GIFs.
 	@Inject(method = "render", at = @At("HEAD"))
 	private void gifscreenshots$begin(CallbackInfo ci) {
+		CleanScreenshots.frameStarted();
 		GifRecorder.beginFrame();
 	}
 
@@ -29,6 +31,7 @@ public class GameRendererMixin {
 
 	@Inject(method = "render", at = @At("TAIL"))
 	private void gifscreenshots$frame(CallbackInfo ci) {
+		CleanScreenshots.frameEnded();
 		GifRecorder.onFrame();
 	}
 }
