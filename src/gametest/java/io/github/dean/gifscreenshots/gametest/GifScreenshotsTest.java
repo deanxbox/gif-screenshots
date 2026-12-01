@@ -43,6 +43,7 @@ public final class GifScreenshotsTest implements FabricClientGameTest {
 			cleanScreenshots(ctx, dir);
 			sequentialOrder(ctx, dir);
 			nvenc(ctx, dir);
+			resizeMidRecording(ctx, dir);
 			shutdownDuringCapture(ctx, dir);
 			shutdownDuringExport(ctx, dir);
 		}
@@ -154,6 +155,35 @@ public final class GifScreenshotsTest implements FabricClientGameTest {
 		if (gif.lastModified() < avif.lastModified()) throw new AssertionError("second clip published before the first");
 		clear(dir);
 		c.encodingMode = EncodingMode.BALANCED; c.width = 320; c.fps = 10; c.seconds = 1;
+	}
+
+	private static void resizeMidRecording(ClientGameTestContext ctx, File dir) {
+		clear(dir);
+		Config c = Config.INSTANCE;
+		defaults(c);
+		c.seconds = 3; c.formats = EnumSet.of(OutputFormat.GIF);
+		int[] before = ctx.computeOnClient(mc -> new int[] {mc.getWindow().getWidth(), mc.getWindow().getHeight()});
+		ctx.runOnClient(GifRecorder::start);
+		waitUntil(ctx, GifRecorder::isRecording, 90, "recording start");
+		ctx.waitTicks(20);
+		ctx.runOnClient(mc -> setSize(mc, before[0] / 2, before[1] / 2));
+		ctx.waitTicks(10);
+		int[] after = ctx.computeOnClient(mc -> new int[] {mc.getWindow().getWidth(), mc.getWindow().getHeight()});
+		if (after[0] == before[0] && after[1] == before[1]) throw new AssertionError("window did not resize: " + after[0] + "x" + after[1]);
+		try {
+			waitIdle(ctx);
+			File gif = only(dir, "gif");
+			if (probe(gif, "stream=nb_read_frames", true) < 3) throw new AssertionError("export after resize has too few frames");
+			if (!tempMkvs().equals(tempBefore)) throw new AssertionError("leaked temp files after resize: " + tempMkvs());
+		} finally {
+			ctx.runOnClient(mc -> setSize(mc, before[0], before[1]));
+			ctx.waitTicks(10);
+			clear(dir);
+		}
+	}
+
+	private static void setSize(net.minecraft.client.Minecraft mc, int w, int h) {
+		mc.getWindow().setWindowed(w, h);
 	}
 
 	private static void nvenc(ClientGameTestContext ctx, File dir) {
