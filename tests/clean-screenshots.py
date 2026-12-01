@@ -120,7 +120,7 @@ files["io/github/dean/gifscreenshots/CleanScreenshots.java"] = (SOURCE / "CleanS
 recorder = (SOURCE / "GifRecorder.java").read_text()
 hook = recorder[recorder.index("public static void captureThenBadge("):recorder.index("public static void onFrame()")]
 assert hook.index("CleanScreenshots.captureBeforeBadges(GifRecorder::onFrame)") < hook.index("return;")
-assert hook.index("renderer.render();") < hook.index("CleanScreenshots.badgesDrawn();")
+assert hook.index("renderer.render(") < hook.index("CleanScreenshots.badgesDrawn();")
 config = json.loads((ROOT / "src/main/resources/gif-screenshots.mixins.json").read_text())
 assert "ScreenshotMixin" in config["client"]
 assert "CleanScreenshots.clearPending();" in (SOURCE / "GifScreenshotsClient.java").read_text()
