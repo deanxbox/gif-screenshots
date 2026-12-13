@@ -24,7 +24,7 @@ public class GifScreenshotsClient implements ClientModInitializer {
 		KeyMapping key = KeyMappingHelper.registerKeyMapping(new KeyMapping(
 			"key.gif-screenshots.record", InputConstants.Type.KEYBOARD, InputConstants.KEY_F9, KeyMapping.Category.MISC));
 		HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS,
-			Identifier.fromNamespaceAndPath(MOD_ID, "rec"), (g, tick) -> {
+			Identifier.fromNamespaceAndPath(MOD_ID, "rec"), g -> {
 				if (GifRecorder.showIndicator()) draw(g);
 			});
 		ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {

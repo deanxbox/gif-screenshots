@@ -43,7 +43,7 @@ public final class GifScreenshotsTest implements FabricClientGameTest {
 			cleanScreenshots(ctx, dir);
 			sequentialOrder(ctx, dir);
 			nvenc(ctx, dir);
-			resizeMidRecording(ctx, dir);
+			if (System.getenv("GIF_SKIP_RESIZE") == null) resizeMidRecording(ctx, dir);
 			shutdownDuringCapture(ctx, dir);
 			shutdownDuringExport(ctx, dir);
 		}

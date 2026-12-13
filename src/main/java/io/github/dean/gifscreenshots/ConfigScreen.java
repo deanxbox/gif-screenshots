@@ -184,11 +184,11 @@ public class ConfigScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-		super.extractRenderState(graphics, mouseX, mouseY, delta);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
 		if (dropdownOpen) {
 			graphics.fill(popupX, popupY, popupX + popupWidth, popupY + 8 + dropdownChecks.size() * 20, 0xff111111);
-			for (Checkbox checkbox : dropdownChecks) checkbox.extractRenderState(graphics, mouseX, mouseY, delta);
+			for (Checkbox checkbox : dropdownChecks) checkbox.extractRenderState(graphics);
 		}
 	}
 

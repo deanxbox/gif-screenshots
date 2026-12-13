@@ -1,7 +1,6 @@
 # Changelog
 
-## 1.2.0
-- Complete GPU discovery and FFmpeg launch in the background before capture starts, so preparation does not consume recording time.
+## 1.2.0`n- Add Minecraft 26.4 support (Fabric Loader 0.20.1, Fabric API 0.169.3).`n- Complete GPU discovery and FFmpeg launch in the background before capture starts, so preparation does not consume recording time.
 - Cancel pending preparation on world change, shutdown, or window resize, and snapshot recording settings to preserve the requested duration and configuration. GPU selection now loads asynchronously and preserves the saved device choice.
 - Export recordings as GIF, animated WebP, AVIF, or multiple selected formats.
 - Choose Compact, Balanced, High Quality, or Lossless encoding for WebP and AVIF.

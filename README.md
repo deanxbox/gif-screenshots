@@ -67,7 +67,7 @@ Each Minecraft version has its own branch; `main` is the latest.
 
 | Branch | Minecraft |
 |---|---|
-| `main` | 26.3 |
+| `main` | 26.4 |
 | `26.2` | 26.2 |
 | `26.1` | 26.1 - 26.1.2 |
 
